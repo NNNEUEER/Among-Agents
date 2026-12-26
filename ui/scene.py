@@ -36,6 +36,24 @@ def sight(deck,origin,radius):
     return points
 
 
+def stride(s,skin,x,y,size,face,t):
+    frame=sprite(skin,face,size)
+    w,h=frame.get_size()
+    r=frame.get_rect(midbottom=(x,round(y)))
+    # Boot strips animate independently at the end of each stride.
+    lift=max(2,round(size*.06))
+    split=h-lift
+    s.blit(frame,r,(0,0,w,split))
+    step=math.sin(t*11)
+    for side,sign in ((0,-1),(1,1)):
+        start=w*side//2
+        width=w*(side+1)//2-start
+        offset=round(sign*step*lift*.55) if face in ("left","right") else 0
+        raised=round(max(0,sign*step)*lift*.5)
+        s.blit(frame,(r.x+start+offset,r.y+split-raised),(start,split,width,lift))
+    return r
+
+
 def scene(app):
     s=app.s
     w=app.session.world
@@ -88,9 +106,11 @@ def scene(app):
             x,y=at(pos)
             pg.draw.ellipse(s,RED,(x-28,y-10,56,16),2)
             portrait(s,app.session.agents[name].spec["skin"],x,y,max(38,scale*62),dead=True)
-            tag(s,"倒地",x-24,y+12,RED,12)
+
 
     positions=[]
+    obstacles=[pg.Rect(at(pos)[0]-27,at(pos)[1]+8,55,30) for pos in w.bodies.values()
+               if not local or w.visible(focus,pos)]
     labels=[]
     for p in sorted(w.alive(),key=lambda q:q.pos[1]):
         if local and p!=focus and not w.visible(focus,p.pos):
@@ -100,11 +120,12 @@ def scene(app):
         size=int(min(132,max(52,scale*80)))
         ground=x,y
         # Fan out co-located portraits without moving the simulation anchor.
-        for j in range(1,12):
-            if not any(abs(x-X)<size*.54 and abs(y-Y)<size*.48 for X,Y in positions):
+        for j in range(1,18):
+            if not any(abs(x-X)<size*.72 and abs(y-Y)<size*.48 for X,Y in positions):
                 break
-            x=ground[0]+int(size*.55*((j+1)//2)*(1 if j%2 else -1))
+            x=ground[0]+int(size*.74*((j+1)//2)*(1 if j%2 else -1))
         positions.append((x,y))
+        obstacles.append(pg.Rect(x-size*.33,y-size*.77,size*.66,size*.73))
         if x!=ground[0]:
             pg.draw.line(s,DIM,ground,(x,y),1)
         color=ICE if p==focus else RED if p.role.name=="狼人" and not local else WHITE
@@ -113,7 +134,12 @@ def scene(app):
             pg.draw.ellipse(s,ICE,(x-size*.43,y-10,size*.86,18),3)
         t=w.travel
         dy=-abs(math.sin(t*11))*size*.085 if p.path else math.sin(t*2.8+x)*1.4
-        rect=portrait(s,a.spec["skin"],x,y+dy,size,p.facing)
+        if p.path:
+            rect=stride(s,a.spec["skin"],x,y+dy,size,p.facing,t)
+        else:
+            rect=portrait(s,a.spec["skin"],x,y+dy,size,p.facing)
+        if p.alive and any(item.endswith(" 的遗体") for item in p.seen):
+            tag(s,"!",x-11,y-size-18,YELLOW)
         app.hit(rect,lambda name=p.name:app.select(name))
         if app.options["names"] or p==focus:
             labels.append((p,x,y,color))
@@ -121,11 +147,25 @@ def scene(app):
             f=1-p.remaining/deck.tasks[p.busy]["seconds"]
             box(s,(x-25,y-size-11,50,7),BG,None,3)
             box(s,(x-24,y-size-10,round(48*f),5),YELLOW,None,3)
+    for name,pos in w.bodies.items():
+        if local and not w.visible(focus,pos):
+            continue
+        x,y=at(pos)
+        tag(s,"倒地",x-25,y+24,RED,13)
     for p,x,y,color in labels:
         name=fit(p.name,92,13,True)
         width=font(13,True).size(name)[0]+13
-        box(s,(x-width//2,y,width,20),BG,None,5)
-        txt(s,name,x,y+10,13,color,True,"center")
+        rect=pg.Rect(x-width//2,y,width,20)
+        for dy in (0,21,-size-21,42,-size-42,63):
+            option=rect.move(0,dy)
+            if option.collidelist(obstacles)<0:
+                rect=option
+                break
+        obstacles.append(rect.inflate(3,1))
+        if abs(rect.y-y)>size and rect.y<y:
+            pg.draw.line(s,color,rect.midbottom,(x,y-size),1)
+        box(s,rect,BG,None,5)
+        txt(s,name,*rect.center,13,color,True,"center")
     s.set_clip(None)
     if app.zoom>1:
         app.button((26,96,100,36),"复位镜头",app.reset_view)

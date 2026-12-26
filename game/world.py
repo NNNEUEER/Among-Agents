@@ -49,6 +49,7 @@ class World:
         self.report, self.outcome, self.winner, self.reason = "", "", "", ""
         self.ballots, self.round, self.turn, self.meeting = {}, 0, 0, 0
         self.transcript, self.results = [], []
+        self.last_speaker = ""
         self.set_phase("INITIALIZING")
         rng = Random(rules['seed'])
         fixed = [p["role"] for p in players]
@@ -158,6 +159,7 @@ class World:
         self.ballots, self.transcript, self.bodies = {}, [], {}
         for q in self.alive():
             q.stop()
+        self.last_speaker = ""
         self.set_phase("MEETING")
         self.emit("MeetingStarted", self.report, p, "public")
 
@@ -165,8 +167,15 @@ class World:
     def speaker(self):
         return self.alive()[self.turn].name if self.phase == 'MEETING' else ""
 
+    @property
+    def speaking(self):
+        if self.phase in ("MEETING", "VOTING") and self.delay and self.last_speaker:
+            return self.last_speaker
+        return self.speaker
+
     def speech(self, p, text):
         line = f"{p.name}  {text}"
+        self.last_speaker = p.name
         self.transcript.append(line)
         self.emit("PlayerSpoke", line, p, "public")
         self.delay = min(7., 1.6+len(text)*0.065)

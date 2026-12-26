@@ -173,6 +173,10 @@ class Session:
         self.sync()
         if w.paused or w.delay or w.phase not in ("PLAYING","MEETING","VOTING"):
             return
+        if w.phase=="VOTING" and w.last_speaker:
+            w.last_speaker=""
+            w.delay=1.6
+            return
         for p in sorted(w.alive(),key=lambda p:p.due):
             a=self.agents[p.name]
             if p.name in self.pending or p.busy or a.ready>monotonic():

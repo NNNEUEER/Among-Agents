@@ -47,6 +47,7 @@ def fit(msg,width,size,bold=False):
     return msg+"…"
 
 
+@lru_cache(4096)
 def lines(msg,width,size):
     out=[]
     f=font(size)

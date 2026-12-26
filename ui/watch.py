@@ -56,7 +56,7 @@ class Watch(Archive):
         box(s,(0,0,W,73),NAVY,None,0)
         radar(s,37,37,15)
         txt(s,self.deck.name,70,36,21,WHITE,True,maxw=105)
-        tag(s,PHASES.get(w.phase,"结算"),182,37,ICE if w.phase=="PLAYING" else YELLOW)
+        tag(s,"会议讨论" if w.speaking else PHASES.get(w.phase,"结算"),182,37,ICE if w.phase=="PLAYING" else YELLOW)
         txt(s,clock(w.time),304,37,27,WHITE,latin=True)
         players=[p for p in w.alive() if p.role.faction==CREW]
         done=sum(p.done for p in players)
@@ -114,8 +114,8 @@ class Watch(Archive):
             return "已出局"
         if w.phase=="PLAYING":
             return self.deck.room(p.pos)+"    ·    "+("前往 " if p.path else "")+p.goal
-        if w.phase=="MEETING":
-            return "正在发言" if p.name==w.speaker else "聆听"
+        if w.phase=="MEETING" or w.speaking:
+            return "正在发言" if p.name==w.speaking else "聆听"
         return ("已封票" if p.name in w.ballots else "投票中") if w.phase=="VOTING" else "查阅票型"
 
     def detail(self,p):
@@ -159,7 +159,10 @@ class Watch(Archive):
         s=self.s
         box(s,(16,745,985,50),NAVY,BORDER,12)
         txt(s,"实时动态",34,769,16,ICE,True)
-        e=next((e for e in reversed(self.session.world.events) if e["type"] in SIGNALS),None)
+        events=self.session.world.events
+        if self.local and self.selected:
+            events=[e for e in events if self.selected in e['audience']]
+        e=next((e for e in reversed(events) if e["type"] in SIGNALS),None)
         if e:
             txt(s,clock(e["time"])+"   "+e["text"],133,770,16,SIGNALS[e["type"]],maxw=573)
         txt(s,"滚轮缩放   /   拖动地图   /   点击成员",983,770,14,DIM,anchor="midright")
@@ -176,7 +179,7 @@ class Watch(Archive):
         width=963/len(w.people)
         for i,p in enumerate(w.people.values()):
             x=int(26+(i+.5)*width)
-            if w.speaker==p.name:
+            if w.speaking==p.name:
                 pg.draw.circle(s,ICE,(x,125),34)
             portrait(s,self.session.agents[p.name].spec["avatar"],x,124,61,dead=not p.alive,avatar=True)
             txt(s,p.name if p.alive else p.name+" ×",x,166,14,WHITE if p.alive else RED,True,"center",width-6)
@@ -193,8 +196,8 @@ class Watch(Archive):
                 txt(s,name+"   →   "+target,x+38,y,18,WHITE,True,maxw=340)
         else:
             latest=next((e for e in reversed(w.events) if e['type'] in ("PlayerSpoke","MeetingStarted")),None)
-            talking=w.delay and latest and latest["type"]=="PlayerSpoke"
-            name=latest["actor"] if talking else w.speaker
+            talking=w.delay and w.last_speaker and latest and latest["type"]=="PlayerSpoke"
+            name=w.speaking
             if name:
                 portrait(s,self.session.agents[name].spec["skin"],229,756,455)
             panel=shade(541,292,BG,218)

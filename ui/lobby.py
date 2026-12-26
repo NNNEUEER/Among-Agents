@@ -163,6 +163,7 @@ class Lobby:
     def done_member(self):
         p=self.cfg["players"][self.idx]
         if self.secret["key"]:
+            self.validate_member(p)
             if p["provider"]=="Mock":
                 return self.notify("请先选择真实服务商")
             self.vault.store(p,self.secret["key"])
@@ -213,7 +214,7 @@ class Lobby:
             self.field((607+258*(i%3),202+103*(i//3),236,47),label,r,key)
         self.choose((865,614,236,47),"投票规则",r,"vote",["相对多数","过半"])
         txt(s,"最高票并列或弃票领先时无人出局。过半要求得票超过存活人数的一半。",607,708,16,DIM)
-        txt(s,"真实请求按墙上时钟计时。失效请求仍保留预算，达到上限自动结算。",607,735,15,BLUE)
+        txt(s,"外部请求按实际时间计时。失效请求保留预算，达到上限自动结算。",607,735,15,BLUE)
 
     def file(self,opening):
         from tkinter import Tk,filedialog

@@ -50,7 +50,7 @@ def exercise(a,folder):
             capture("walking")
         if w.bodies and "body" not in seen:
             capture("body")
-        if w.phase not in seen and w.phase in ("MEETING","VOTING","EJECTION") and (w.phase!="MEETING" or len(w.transcript)>1):
+        if w.phase not in seen and w.phase in ("MEETING","VOTING","EJECTION") and (w.phase!="MEETING" or len(w.transcript)>1) and (w.phase!="VOTING" or not w.speaking):
             capture(w.phase)
         if a.session.finished:
             break
