@@ -1,5 +1,6 @@
 {
   "name": "Grok",
-  "atlas": 5,
-  "credit": "Among Agents / AI 原创"
+  "sheet": "views.png",
+  "cuts": [618, 1148, 18, 866],
+  "credit": "根据用户提供的 Grok 同人角色参考图补绘三视图"
 }

@@ -1,5 +1,6 @@
 {
   "name": "Doubao",
-  "atlas": 7,
-  "credit": "Among Agents / AI 原创"
+  "sheet": "views.png",
+  "cuts": [586, 1196, 15, 874],
+  "credit": "参考豆包应用头像创作的非官方 Q 版通讯员"
 }

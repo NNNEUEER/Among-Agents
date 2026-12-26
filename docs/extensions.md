@@ -25,7 +25,12 @@
 {"name":"Nova","front":"front.png","back":"back.png","left":"left.png","right":"right.png"}
 ```
 
-横排三视图也可使用 sheet、cuts 和 material。参考 skins/GPT/skin.json，cuts 依次表示正侧分界、侧背分界、上边界、下边界，单位为图片像素。中间应为朝左的侧面，朝右在绘制时镜像。paper 材质按边界连通的白色作透明测试。已有角色使用游戏运行时的独立视口，保留原始来源图片。atlas 为共用九宫格图集的编号。皮肤与人格、职业、驱动模型互不绑定。
+横排三视图从左到右依次为正面、朝左的侧面和背面。朝右时游戏会镜像侧面。用 `sheet` 指定图片，`cuts` 依次表示正侧分界、侧背分界、上边界、下边界，单位为图片像素。
+
+- 透明 PNG 可参考 [Grok](../skins/Grok/skin.json) 和 [豆包](../skins/Doubao/skin.json)，直接使用图片的透明通道。
+- 白底三视图可参考 [GPT](../skins/GPT/skin.json)。设定 `"material": "paper"` 后，游戏会将与边界连通的白色背景设为透明。
+
+旧版共用九宫格图集仍可通过 `atlas` 编号加载。皮肤与人格、职业、驱动模型互不绑定。
 
 ## 职业与技能
 

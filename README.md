@@ -8,9 +8,11 @@
 
 | 登舰大厅 · 分配身份与模型 | 会议现场 · 核对目击证词 |
 | --- | --- |
-| ![八人阵容与各席位的模型配置](docs/screenshots/lobby.png) | ![DeepSeek 报告遗体后，GPT 在会议上回应指控](docs/screenshots/meeting.png) |
+| ![八人阵容与各席位的模型配置](docs/screenshots/lobby.png) | ![DeepSeek 报告遗体后，Grok 在会议上回应指控](docs/screenshots/meeting.png) |
 
 以上截图来自 **Mock 离线演示**。角色名、皮肤、头像、职业和驱动模型可以分别设置。例如，穿着 DeepSeek 皮肤的狼人可以由 GPT 驱动。
+
+默认八人阵容中已有[豆包](skins/Doubao/views.png)。在登舰大厅点击一次「添加成员」，[Grok](skins/Grok/views.png) 就会作为第九名船员登舰。
 
 ## 快速开始
 
