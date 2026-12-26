@@ -8,7 +8,7 @@ class Controls:
         self.focus=None
         self.buffer=""
         self.preedit=""
-        self.select=False
+        self.select_all=False
         self.tip=""
         self.until=0
         self.mouse=(0,0)
@@ -60,7 +60,7 @@ class Controls:
         txt(self.s,label,x,y-16,15,DIM)
         def activate():
             self.focus=(obj,k,limit)
-            self.select=True
+            self.select_all=True
             self.buffer=str(obj[k])
             pg.key.start_text_input()
             pg.key.set_text_input_rect(pg.Rect(x,y+h,50,30))
@@ -72,7 +72,7 @@ class Controls:
             msg="•"*min(len(msg),30)
         if on:
             msg+=self.preedit+"│"
-            if self.select:
+            if self.select_all:
                 box(self.s,(x+7,y+5,min(w-14,font(17).size(msg)[0]),h-10),PANEL,None,5)
             while len(msg)>1 and font(17).size(msg)[0]>w-22:
                 msg=msg[1:]
@@ -91,8 +91,8 @@ class Controls:
             pg.key.stop_text_input()
 
     def insert(self,value):
-        self.buffer=(("" if self.select else self.buffer)+value.replace("\n"," ").replace("\r",""))[:self.focus[2]]
-        self.select=False
+        self.buffer=(("" if self.select_all else self.buffer)+value.replace("\n"," ").replace("\r",""))[:self.focus[2]]
+        self.select_all=False
         self.preedit=""
 
     def edit(self,e):
@@ -105,10 +105,10 @@ class Controls:
         if e.key in (pg.K_RETURN,pg.K_KP_ENTER,pg.K_ESCAPE,pg.K_TAB):
             self.blur(e.key!=pg.K_ESCAPE)
         elif e.key in (pg.K_BACKSPACE,pg.K_DELETE):
-            self.buffer="" if self.select else self.buffer[:-1]
-            self.select=False
+            self.buffer="" if self.select_all else self.buffer[:-1]
+            self.select_all=False
         elif e.mod & pg.KMOD_CTRL and e.key==pg.K_a:
-            self.select=True
+            self.select_all=True
         elif e.mod & pg.KMOD_CTRL and e.key==pg.K_v:
             import win32clipboard as clipboard
             try:
@@ -119,4 +119,5 @@ class Controls:
                     clipboard.CloseClipboard()
             except Exception:
                 self.notify("剪贴板没有可粘贴文本")
+
 
