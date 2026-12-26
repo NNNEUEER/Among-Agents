@@ -1,4 +1,5 @@
 """Roles are compositions, independent from avatars and model providers."""
+
 from dataclasses import dataclass
 
 
@@ -33,25 +34,25 @@ class Move(Ability):
         if target == "会议台":
             dest = w.deck.console
         elif target in w.deck.rooms:
-            dest = w.deck.tasks.get(target, {}).get('at', w.deck.rooms[target]['center'])
+            dest = w.deck.tasks.get(target, {}).get("at", w.deck.rooms[target]["center"])
         else:
             dest = w.people[target].pos
         path = w.deck.route(p.pos, dest)
         if not path:
             raise ValueError("无可行路径")
         p.path, p.goal = path, target
-        w.emit("PlayerMoved", f"{p.name} 前往 {target}", p, data={"path":path})
+        w.emit("PlayerMoved", f"{p.name} 前往 {target}", p, data={"path": path})
 
 
 class Task(Ability):
     name = "complete_task"
 
     def targets(self, w, p):
-        return [n for n in p.tasks if w.reaches(p, w.deck.tasks[n]['at'], w.deck.radius)]
+        return [n for n in p.tasks if w.reaches(p, w.deck.tasks[n]["at"], w.deck.radius)]
 
     def execute(self, w, p, target):
         spec = w.deck.tasks[target]
-        p.busy, p.goal, p.remaining = target, spec['name'], spec['seconds']
+        p.busy, p.goal, p.remaining = target, spec["name"], spec["seconds"]
         p.path.clear()
         w.emit("TaskStarted", f"{p.name} 操作 {spec['name']}", p, "local")
 
@@ -62,17 +63,19 @@ class Kill(Ability):
     def targets(self, w, p):
         if p.cooldown > 0:
             return []
-        return [q.name for q in w.nearby(p) if q.role.faction != p.role.faction
-                and w.reaches(p, q.pos, w.rules["reach"])]
+        return [
+            q.name
+            for q in w.nearby(p)
+            if q.role.faction != p.role.faction and w.reaches(p, q.pos, w.rules["reach"])
+        ]
 
     def execute(self, w, p, target):
         victim = w.people[target]
         victim.die()
         w.bodies[target] = victim.pos
-        p.cooldown = w.rules['cooldown']
+        p.cooldown = w.rules["cooldown"]
         p.kills += 1
-        w.emit("PlayerKilled", f"{p.name} 在{w.deck.room(victim.pos)}击倒了 {target}",
-               p, "local", victim)
+        w.emit("PlayerKilled", f"{p.name} 在{w.deck.room(victim.pos)}击倒了 {target}", p, "local", victim)
         w.check_win()
 
 
@@ -83,8 +86,13 @@ class Report(Ability):
         return [n for n, pos in w.bodies.items() if w.visible(p, pos)]
 
     def execute(self, w, p, target):
-        w.emit("BodyReported", f"{p.name} 在{w.deck.room(w.bodies[target])}报告了 {target} 的遗体",
-               p, "public", w.people[target])
+        w.emit(
+            "BodyReported",
+            f"{p.name} 在{w.deck.room(w.bodies[target])}报告了 {target} 的遗体",
+            p,
+            "public",
+            w.people[target],
+        )
         w.meet(p, target)
 
 
