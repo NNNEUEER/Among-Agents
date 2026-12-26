@@ -1,0 +1,1 @@
+"""Windows observer client."""

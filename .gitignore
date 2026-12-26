@@ -1,0 +1,17 @@
+.tools/
+.venv/
+__pycache__/
+.pytest_cache/
+*.spec
+build/
+dist/
+release/
+saves/
+logs/
+*.log
+.env
+*.db*
+*.key
+*.zip
+*.secret
+.ruff_cache/
