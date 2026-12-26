@@ -102,3 +102,8 @@ def test_storage(tmp_path):
     cfg["rules"]["wolves"] = 4
     with pytest.raises(ValueError):
         validate(cfg, d)
+
+
+def test_bad_unicode_from_service():
+    with pytest.raises(ValueError):
+        parse(r'{"tool":"speak","target":"\ud800"}', {"speak": ["<发言>"]})

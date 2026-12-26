@@ -61,6 +61,7 @@ class Session:
             self.sink.append(w, new)
         if w.phase == "GAME_OVER" and not self.finished:
             self.finished = True
+            self.keys.clear()
             if self.sink:
                 self.sink.end(w, self.summary())
 
@@ -81,7 +82,7 @@ class Session:
                     calls=a.calls,
                     inp=a.inp,
                     out=a.out,
-                    ms=round(a.ms / max(1, a.calls)),
+                    ms=round(a.ms / max(1, a.responses)),
                     errors=a.errors,
                 )
             )
@@ -148,6 +149,7 @@ class Session:
                 ans = req.job.result()
             except Exception:
                 ans = Answer(error="请求执行异常")
+            a.responses += 1
             a.ms += ans.latency
             a.inp += ans.inp
             a.out += ans.out

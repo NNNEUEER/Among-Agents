@@ -122,6 +122,7 @@ def bounds(obj, spec, defaults):
 
 
 def validate(cfg, deck):
+    json.dumps(cfg, ensure_ascii=False, allow_nan=False).encode("utf8")
     r, players = cfg["rules"], cfg["players"]
     if set(cfg) != {"rules", "players"} or set(r) != set(RULES):
         raise ValueError("配置字段不符合版本")

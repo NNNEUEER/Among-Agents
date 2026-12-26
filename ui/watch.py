@@ -229,7 +229,7 @@ class Watch(Archive):
             ("模型", spec["model"] + " · " + a.state),
             (
                 "调用统计",
-                f"{a.calls} 次 / 输入 {a.inp} / 输出 {a.out} / 均值 {a.ms // max(1, a.calls)} ms",
+                f"{a.calls} 次 / 输入 {a.inp} / 输出 {a.out} / 均值 {a.ms // max(1, a.responses)} ms",
             ),
             ("人格", spec["persona"] + " " + (spec["prompt"] if spec["persona"] != "原生" else "")),
             ("参数", f"温度 {spec['temperature']}   上下文 {spec['context']}   间隔 {spec['period']} s"),

@@ -19,7 +19,7 @@ class Brain:
         self.memory = deque(maxlen=64)
         self.past = deque(maxlen=8)
         self.suspect = self.reason = self.last = self.error = ""
-        self.calls = self.inp = self.out = self.ms = self.errors = self.failures = 0
+        self.calls = self.inp = self.out = self.ms = self.responses = self.errors = self.failures = 0
         self.ready = 0.0
         self.state = "待命"
 

@@ -179,6 +179,7 @@ def parse(text, tools):
         if type(obj.get(k, "")) is not str or len(obj.get(k, "")) > limit:
             raise ValueError("类型或长度无效")
         obj[k] = obj.get(k, "").strip()
+        obj[k].encode("utf8")  # Reject unpaired surrogate escapes before display or persistence.
     k, t = obj["tool"], obj["target"]
     if k not in tools or (not t if k == "speak" else t not in tools[k]):
         raise ValueError("所选行动或目标不在本轮 tools 中，请按列表原样选择")

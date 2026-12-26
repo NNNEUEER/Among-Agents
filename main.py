@@ -9,7 +9,8 @@ def main():
     folder = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "AmongAgents"
     smoke = "--smoke" in sys.argv
     if smoke:
-        folder = Path(tempfile.mkdtemp(prefix="AmongAgentsQA-"))
+        temporary = tempfile.TemporaryDirectory(prefix="AmongAgentsQA-")
+        folder = Path(temporary.name)
     try:
         from ui.app import App
 
@@ -23,6 +24,8 @@ def main():
                 app.run()
         finally:
             app.close()
+        if smoke:
+            temporary.cleanup()
     except Exception as exc:
         folder.mkdir(parents=True, exist_ok=True)
         frames = traceback.extract_tb(exc.__traceback__)
